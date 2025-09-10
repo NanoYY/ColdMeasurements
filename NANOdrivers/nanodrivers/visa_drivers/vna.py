@@ -91,8 +91,9 @@ class VNA(v.BaseVisa):
             self.get_span()
             self.get_freq()
 
+        self.test = 0
         self.elength = nan
-        self.get_elength()
+        # self.get_elength()
 
         self.status_output = nan
         self.get_status()
@@ -203,7 +204,7 @@ class VNA(v.BaseVisa):
         data = np.array(data_str.rstrip().split(",")).astype("float64")
 
         s = data[0::2] + 1j * data[1::2]
-        self.set_off()
+        # self.set_off()
 
         if self.form == 0:
             # print('WARNING: CHECK ANGLE (rad or deg)!')

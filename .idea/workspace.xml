@@ -4,7 +4,38 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="d86145b3-66c5-4022-8cba-0fe8f272f19f" name="Changes" comment="Nano drivers merge of NanoY to global version #3" />
+    <list default="true" id="d86145b3-66c5-4022-8cba-0fe8f272f19f" name="Changes" comment="Nano drivers merge of NanoY to global version #3">
+      <change afterPath="$PROJECT_DIR$/.idea/inspectionProfiles/profiles_settings.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/misc.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/modules.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/NanoY/HomodyneDetection.ipynb" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/NanoY/Korotkov.ipynb" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/NanoY/PhotonSplitting.ipynb" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/NanoY/Photon_splitting_integration.ipynb" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/NanoY/PrestoModifiedDrivers/JPA_photoemitter/.ipynb_checkpoints/JPA_photomultiplier_phase_sweep-checkpoint.ipynb" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/NanoY/PrestoModifiedDrivers/JPA_photoemitter/.ipynb_checkpoints/JPA_photomultiplier_power_sweep-checkpoint.ipynb" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/NanoY/PrestoModifiedDrivers/JPA_photoemitter/.ipynb_checkpoints/On_Off_test-checkpoint.ipynb" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/NanoY/PrestoModifiedDrivers/JPA_photoemitter/.ipynb_checkpoints/Phase-Gain Sweep-checkpoint.ipynb" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/NanoY/PrestoModifiedDrivers/JPA_photoemitter/.ipynb_checkpoints/Sweep_delay_time-checkpoint.ipynb" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/NanoY/PrestoModifiedDrivers/JPA_photoemitter/JPA_photomultiplier_power_sweep.ipynb" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/NanoY/PrestoModifiedDrivers/JPA_photoemitter/On_Off_test.ipynb" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/NanoY/PrestoModifiedDrivers/JPA_photoemitter/Phase-Gain Sweep.ipynb" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/NanoY/PrestoModifiedDrivers/JPA_photoemitter/Sweep_delay_time.ipynb" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/NanoY/PrestoModifiedDrivers/PrestoModifiedDrivers.egg-info/PKG-INFO" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/NanoY/PrestoModifiedDrivers/PrestoModifiedDrivers.egg-info/SOURCES.txt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/NanoY/PrestoModifiedDrivers/PrestoModifiedDrivers.egg-info/dependency_links.txt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/NanoY/PrestoModifiedDrivers/PrestoModifiedDrivers.egg-info/top_level.txt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/NanoY/PrestoModifiedDrivers/g20/.ipynb_checkpoints/g20_power_test-checkpoint.ipynb" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/NanoY/PrestoModifiedDrivers/g20/g20_power_test.ipynb" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/NanoY/Scripts/VNA_test.ipynb" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/NanoY/Spectrum Analizer.ipynb" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/NanoY/Sync_pulses.ipynb" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/DeMag/Scripts/Examples/numpy operation.ipynb" beforeDir="false" afterPath="$PROJECT_DIR$/DeMag/Scripts/Examples/numpy operation.ipynb" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/NANOdrivers/nanodrivers/LakeShore370/LS_370_GPIB.py" beforeDir="false" afterPath="$PROJECT_DIR$/NANOdrivers/nanodrivers/LakeShore370/LS_370_GPIB.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/NANOdrivers/nanodrivers/visa_drivers/visa_dev.py" beforeDir="false" afterPath="$PROJECT_DIR$/NANOdrivers/nanodrivers/visa_drivers/visa_dev.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/NANOdrivers/nanodrivers/visa_drivers/vna.py" beforeDir="false" afterPath="$PROJECT_DIR$/NANOdrivers/nanodrivers/visa_drivers/vna.py" afterDir="false" />
+    </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -53,7 +84,7 @@
   "keyToString": {
     "ASKED_MARK_IGNORED_FILES_AS_EXCLUDED": "true",
     "RunOnceActivity.ShowReadmeOnStart": "true",
-    "git-widget-placeholder": "selective-merge",
+    "git-widget-placeholder": "Merging nano-y",
     "last_opened_file_path": "F:/ColdMeasurements/NanoY/PrestoModifiedDrivers/JPA_photoemitter",
     "settings.editor.selected.configurable": "vcs.Git"
   }
@@ -453,7 +484,8 @@
     <MESSAGE value="Nano drivers merge of NanoY to global version" />
     <MESSAGE value="Nano drivers merge of NanoY to global version #2" />
     <MESSAGE value="Nano drivers merge of NanoY to global version #3" />
-    <option name="LAST_COMMIT_MESSAGE" value="Nano drivers merge of NanoY to global version #3" />
+    <MESSAGE value="Nano drivers merge of NanoY to global version #4" />
+    <option name="LAST_COMMIT_MESSAGE" value="Nano drivers merge of NanoY to global version #4" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
