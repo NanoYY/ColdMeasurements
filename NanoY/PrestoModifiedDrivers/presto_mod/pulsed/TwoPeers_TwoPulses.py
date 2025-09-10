@@ -69,7 +69,7 @@ def Gauss(nr_samples, drag, edge=100, sig_left=10, sig_right=10):
     return Left + Middle + Right
 
 
-def sin2(nr_samples: int, drag: float = 0.0) -> np.ndarray:
+def sin2_env(nr_samples: int, drag: float = 0.0) -> np.ndarray:
     x = np.linspace(0.0, 1.0, nr_samples, endpoint=False)
     return np.sin(np.pi * x) ** 2
 
@@ -116,7 +116,6 @@ class PhotonSplitting(Base):
         save_: bool = False,
         file_folder = str,
         file_name = 'Pulse_test',
-
 
 
     ) -> None:
@@ -171,17 +170,17 @@ class PhotonSplitting(Base):
         if envelope_function is not None:
             self.LO_envelope_function = envelope_function(num_samples_LO, self.drag)
         else:
-            self.LO_envelope_function = sin2(num_samples_LO, self.drag)
+            self.LO_envelope_function = sin2_env(num_samples_LO, self.drag)
 
         if envelope_function is not None:
             self.IF_envelope_function = envelope_function(num_samples_IF, self.drag)
         else:
-            self.IF_envelope_function = sin2(num_samples_IF, self.drag)
+            self.IF_envelope_function = sin2_env(num_samples_IF, self.drag)
 
         if envelope_function is not None:
             self.PR_envelope_function = envelope_function(num_samples_PR, self.drag)
         else:
-            self.PR_envelope_function = sin2(num_samples_PR, self.drag)
+            self.PR_envelope_function = sin2_env(num_samples_PR, self.drag)
 
 
     # @staticmethod
@@ -343,8 +342,8 @@ class PhotonSplitting(Base):
                 duration=self.PR_duration,
                 amplitude=PR_amp_I,
                 amplitude_q=PR_amp_Q,
-                rise_time=4e-9,
-                fall_time=4e-9,
+                rise_time=8e-9,
+                fall_time=8e-9,
             )
 
             # Setup sampling window
@@ -383,9 +382,6 @@ class PhotonSplitting(Base):
                 pls.output_pulse(T, PR_pulse)
                 T -= self.pulse_delay
                 pls.output_pulse(T, IF_pulse)
-
-
-
 
 
             #
