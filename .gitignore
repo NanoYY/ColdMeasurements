@@ -5,3 +5,17 @@
 /DeMag/Matlab Scripts/
 *.pyc
 /NanoY/Data/
+/NanoY/T1SNAIL.ipynb
+/NanoY/Test.ipynb
+/NanoY/Test.png
+/NanoY/Tosson.ipynb
+/NanoY/Scripts/.ipynb_checkpoints/
+/.idea/workspace.xml
+/nanodrivers_backup/
+/FinCryo/Examples/.ipynb_checkpoints/
+/DeMag/Scripts/Examples/.ipynb_checkpoints/
+/DeMag/Scripts/TWPA calibration/.ipynb_checkpoints/
+/NANOdrivers/nanodrivers.egg-info/
+/NanoY/.ipynb_checkpoints/
+/NANOdrivers/build/
+/NanoY/PrestoModifiedDrivers/PrestoModifiedDrivers.egg-info/
