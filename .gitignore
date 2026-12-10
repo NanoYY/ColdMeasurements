@@ -1,21 +1,34 @@
+# --- Python / Jupyter / PyCharm junk (everywhere) ---
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.idea/
+*.egg-info/
+/NANOdrivers/build/
+
+# --- Data and large files ---
+*.mat
+*.zip
+*.npy
+*.npz
+*.h5
+*.hdf5
+/DeMag/DATA/
+/NanoY/Data/
+
+# --- Local / personal files ---
 /Local/
 /Untitled.ipynb
-/DeMag/.ipynb_checkpoints/
-/DeMag/DATA/
+/nanodrivers_backup/
 /DeMag/Matlab Scripts/
-*.pyc
-/NanoY/Data/
 /NanoY/T1SNAIL.ipynb
 /NanoY/Test.ipynb
 /NanoY/Test.png
 /NanoY/Tosson.ipynb
-/NanoY/Scripts/.ipynb_checkpoints/
-/nanodrivers_backup/
-.gitignore
-/.idea/shelf/
-/DeMag/Scripts/Examples/.ipynb_checkpoints/
-/DeMag/Scripts/TWPA calibration/.ipynb_checkpoints/
-/FinCryo/Examples/.ipynb_checkpoints/
-/NANOdrivers/build/
-/NANOdrivers/nanodrivers.egg-info/
-/NanoY/.ipynb_checkpoints/
+
+# --- TO CHECK: really not needed in git? ---
+/NanoY/Simulations/
+/NanoY/Scripts/Measurement scripts/Old_scripts/
+/NanoY/Scripts/Measurement scripts/CascadeTWPA/
+/NanoY/Scripts/Measurement scripts/SPD/
+/NanoY/Scripts/Measurement scripts/TLS spectrum plotter/

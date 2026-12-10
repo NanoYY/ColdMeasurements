@@ -20,6 +20,7 @@ nanodrivers/scripts_for_matlab/dig_att.py
 nanodrivers/visa_drivers/AWG.py
 nanodrivers/visa_drivers/DC.py
 nanodrivers/visa_drivers/FFT_SA.py
+nanodrivers/visa_drivers/SIM928_voltage_source.py
 nanodrivers/visa_drivers/__init__.py
 nanodrivers/visa_drivers/anapico.py
 nanodrivers/visa_drivers/global_settings.py
