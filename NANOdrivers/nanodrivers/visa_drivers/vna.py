@@ -11,7 +11,8 @@ from datetime import datetime, timedelta
 
 
 global_vna_address = gs.vna_address
-
+Agilent = 'Agilent'
+RS = 'Rohde'
 
 def magtodb(mag):
     return 20 * np.log10(mag)  # applied to power measurement
@@ -91,8 +92,17 @@ class VNA(v.BaseVisa):
             self.get_span()
             self.get_freq()
 
+        self.test = 0
+
         self.elength = nan
-        self.get_elength()
+        try:
+            self.get_elength()
+        except: pass
+
+        self.delay = nan
+        try:
+            self.get_delay()
+        except: pass
 
         self.status_output = nan
         self.get_status()
@@ -112,6 +122,9 @@ class VNA(v.BaseVisa):
 
         self.avgs = nan
         self.set_avgs(1) # sets averaging number to 1
+
+        self.name = nan  # defines vna type RnS or Agilent
+        self.get_vna_name()
 
     def dump(self, print_it=False):
         """
@@ -142,6 +155,17 @@ class VNA(v.BaseVisa):
         """
         return print(self.query('SYSTem:HELP:HEAD?'))
 
+    def get_vna_name(self):
+        vna_name = self.query('*IDN?')
+
+        print(Agilent, vna_name)
+        if Agilent in vna_name:
+            self.name = 1
+            return self.name
+        else:
+            self.name = 0
+            return self.name
+
     def get_sweep_type(self):
         """
         Function to get sweep type
@@ -165,6 +189,16 @@ class VNA(v.BaseVisa):
         self.elength = float(self.query('SENSe1:CORRection:EDELay1:ELENgth?')[:-1])
         return self.elength
 
+    def get_delay(self):
+        """
+        Defines the offset parameter for test port 1 as an electrical delay in s
+        Returns:electrical length in s
+
+        """
+
+        self.delay = float(self.query(':CALCulate1:TRACe1:CORRection:EDELay:TIME?')[:-1])
+        return self.delay
+
     def get_avg_status(self):
         """
         Query sweep average.
@@ -183,7 +217,7 @@ class VNA(v.BaseVisa):
         self.avgs = self.query('SENSe1:AVERage:COUNt?')
         return self.avgs
 
-    def get_data(self):
+    def get_data(self, print_progress = False):
         """
         Readout in any mode. After initialisation of the measurements a pause need to be set.
         The pause = sweep time + 0.2 s.
@@ -192,31 +226,45 @@ class VNA(v.BaseVisa):
         Returns: data in specified form
 
         """
-        self.set_on()
-        self.write("INIT1:IMM")
-        sweep_time = self.get_sweep_time()
-        now2 = datetime.now()
-        print(now2, '+', sweep_time/60, 'min')
-        time.sleep(0.4 + sweep_time)
 
-        data_str = self.query("CALC1:DATA? SDAT")
-        data = np.array(data_str.rstrip().split(",")).astype("float64")
+        if self.name == 0:
+            self.set_on()
+            self.write("INIT:IMM")                    # ZNB
+            sweep_time = self.get_sweep_time()
+            if print_progress:
+                now2 = datetime.now()
+                print(now2, '+', sweep_time/60, 'min')
+            time.sleep(0.4 + sweep_time)
 
-        s = data[0::2] + 1j * data[1::2]
-        # self.set_off()
+            data_str = self.query("CALC1:DATA? SDAT") # ZNB
+            data = np.array(data_str.rstrip().split(",")).astype("float64")
+
+            s = data[0::2] + 1j * data[1::2]
+            # self.set_off()
+        else:
+            self.set_on()
+            self.write("INIT1:IMM")  # Agilent sweep begins
+            sweep_time = self.get_sweep_time()
+            time.sleep(0.4 + sweep_time)
+            self.write(':CALCulate1:TRACe1:CORRection:EDELay:TIME {}'.format(str(90e-9)))
+            self.write('CALC1:FORM MLOG')
+            data_str = self.query('CALC1:DATA:SDAT?')
+            data = np.fromstring(data_str, sep=',').astype("float64")
+            s = data[0::2] + 1j * data[1::2]
+
 
         if self.form == 0:
             # print('WARNING: CHECK ANGLE (rad or deg)!')
-            return magtodb(abs(s)), angle(s)
+            return magtodb(abs(s)), np.angle(s) # NOTE: angle(s) =/= atan(imag/real) !!!!
         elif self.form == 1:
             # print('WARNING: CHECK ANGLE (rad or deg)!')
-            return abs(s), angle(s)
+            return abs(s), np.angle(s)
         elif self.form == 2:
             # print('WARNING: CHECK ANGLE (rad or deg)!')
-            return magtodb(abs(s)), angle(s)
+            return magtodb(abs(s)), np.angle(s)
         elif self.form == 3:
             # print('WARNING: CHECK ANGLE (rad or deg)!')
-            return abs(s), angle(s)
+            return abs(s), np.angle(s)
         elif self.form == 4:
             return data[0::2], data[1::2]
         elif self.form == 5:

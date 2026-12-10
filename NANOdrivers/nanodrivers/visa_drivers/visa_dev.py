@@ -1,10 +1,10 @@
 import pyvisa
 import numpy as np
 
-pyvisa.ResourceManager.resource_info
+# pyvisa.ResourceManager.resource_info
 class BaseVisa:
 
-    def __init__(self, device_address):
+    def __init__(self, device_address, termination_char='\r\n'):
         rm = pyvisa.ResourceManager()
         if isinstance(device_address, int):
             device_num = int(device_address)
@@ -44,10 +44,11 @@ class BaseVisa:
         device = self.device
         try:
             resp = device.read()
+            return resp
         except pyvisa.VisaIOError as e:
             print('Unable to connect device.\n', e)
             self.__error_message()
-        return resp
+        
 
     def query(self, cmd_str):
         """
@@ -112,7 +113,7 @@ class BaseVisa:
         except Exception:
             print('Device returned an invalid responce:', resp)
 
-    def idn(self):
+    def idn(self, silent=False):
         """
         Base Visa command queries *IDN?.
 
@@ -120,6 +121,9 @@ class BaseVisa:
 
         """
         try:
-            print("Connection exist:", self.query('*IDN?'))
+            if silent:
+                return self.query('*IDN?')
+            else:
+                print("Connection exist:", self.query('*IDN?'))
         except:
             self.__error_message()

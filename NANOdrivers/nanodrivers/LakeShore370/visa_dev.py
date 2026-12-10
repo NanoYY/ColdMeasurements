@@ -1,126 +1,67 @@
 import pyvisa
 import numpy as np
 
-
 class BaseVisa:
+    def __init__(self, device_address, baud_rate=None, data_bits=None, parity=None, stop_bits=None, timeout=5000):
+        self.device_address = device_address
+        self.baud_rate = baud_rate
+        self.data_bits = data_bits
+        self.parity = parity
+        self.stop_bits = stop_bits
+        self.timeout = timeout
 
-    def __init__(self, device_address):
-        rm = pyvisa.ResourceManager()
-        if isinstance(device_address, int):
-            device_num = int(device_address)
-            device = rm.open_resource(f"GPIB0::{device_num}::INSTR", write_termination=termination_char)
-        elif isinstance(device_address, str):
-            addr = str(device_address)
-            device = rm.open_resource(addr)
-        else:
-            raise ValueError('Invalid device initialization, please provide GPIB num or device address.')
-        self.device = device
+        self.rm = pyvisa.ResourceManager()
+        self.device = None
+        self.open_device()
 
-    def __error_message(self):
-        print('Check that device is connected, visible in NI MAX and is not used by another software.')
+    def open_device(self):
+        # Закрываем, если было открыто
+        if self.device:
+            try:
+                self.device.close()
+            except:
+                pass
+            self.device = None
+
+        if str(self.device_address).upper().startswith("ASRL"):  # RS232
+            self.device = self.rm.open_resource(
+                self.device_address,
+                baud_rate=self.baud_rate or 9600,
+                data_bits=self.data_bits or 8,
+                parity=getattr(pyvisa.constants.Parity, (self.parity or "none").lower()),
+                stop_bits=self.stop_bits or pyvisa.constants.StopBits.one,
+                timeout=self.timeout
+            )
+        else:  # GPIB или TCPIP
+            self.device = self.rm.open_resource(
+                self.device_address,
+                timeout=self.timeout
+            )
 
     def write(self, cmd_str):
-        """
-        Base Visa command. Writes string command to the device.
-        Args:
-            cmd_str: command (string)
-
-        Returns: NONE
-
-        """
-        device = self.device
         try:
-            device.write(cmd_str)
+            self.device.write(cmd_str)
         except pyvisa.VisaIOError as e:
-            print('Unable to connect device.\n', e)
-            self.__error_message()
+            print("Unable to write to device:", e)
 
     def read(self):
-        """
-        Base Visa command. Reads string response from the device.
-        Returns: response (string)
-
-        """
-        device = self.device
         try:
-            resp = device.read()
+            return self.device.read()
         except pyvisa.VisaIOError as e:
-            print('Unable to connect device.\n', e)
-            self.__error_message()
-        return resp
-
-    def query(self, cmd_str):
-        """
-        Base Visa command. Writes string command to the device and reads the response.
-
-        Args:
-            cmd_str: command (string)
-
-        Returns: response (string)
-
-        """
-        device = self.device
-        try:
-            resp = device.query(cmd_str)
-            return resp
-        except Exception as e:
-            print('Unable to connect device.\n', e)
-            self.__error_message()
+            print("Unable to read from device:", e)
             return ""
 
-    def query_float(self, cmd_str):
-        """
-        2nd order command. Same as 'query', but converts response to flat
-        Args:
-            cmd_str: command (string)
-
-        Returns: response (float)
-
-        """
-        device = self.device
-        resp = ""
+    def query(self, cmd_str):
         try:
-            resp = device.query(cmd_str)
-            num = np.float64(resp)
-            return num
+            return self.device.query(cmd_str)
         except pyvisa.VisaIOError as e:
-            print('Unable to read data from device.\n', e)
-            self.__error_message()
-            return 0
-        except Exception:
-            print('Device returned an invalid responce:', resp)
+            print("Unable to query device:", e)
+            return ""
 
-    def query_int(self, cmd_str):
-        """
-        2nd order command. Same as 'query', but converts response to integer
-        Args:
-            cmd_str: command (string)
-
-        Returns: response (int)
-
-        """
-        device = self.device
-        resp = ""
-        try:
-            resp = device.query(cmd_str)
-            num = np.int(resp)
-            return num
-        except pyvisa.VisaIOError as e:
-            print('Unable to read data from device.\n', e)
-            self.__error_message()
-            return 0
-        except Exception:
-            print('Device returned an invalid responce:', resp)
-
-    def idn(self):
-        """
-        Base Visa command queries *IDN?.
-
-        Returns: Name of the device if connection exist
-
-        """
-        try:
-            print("Connection exist:", self.query('*IDN?'))
-        except:
-            self.__error_message()
-
+    def close(self):
+        if self.device:
+            try:
+                self.device.close()
+            except:
+                pass
+            self.device = None
