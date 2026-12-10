@@ -29,3 +29,4 @@ awg_address = 'GPIB0::13::INSTR'
 
 sa_address = 'GPIB0::18::INSTR'
 
+SIM_address = "TCPIP0::169.254.58.10::gpib2,16::INSTR"

@@ -15,6 +15,6 @@ if not (min_version <= ver < max_version):
     warnings.warn(
         f"Detected packaging version {packaging.__version__}. "
         "Recommended version for full compatibility: >=16.8 and <24. "
-        "The package may still work, but some features could be unstable.",
+        "The package may still work, but some features could be unstable for NI DAQ (nidaqmx).",
         UserWarning
     )

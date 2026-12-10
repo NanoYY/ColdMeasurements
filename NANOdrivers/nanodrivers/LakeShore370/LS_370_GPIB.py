@@ -1,185 +1,178 @@
 from __future__ import (absolute_import, division, print_function)
 
-from numpy import *
 import numpy as np
 import pyvisa
-import time
-
 import nanodrivers.visa_drivers.visa_dev as v
 
 
 global_ls_address = 'GPIB0::5::INSTR'
-
-"""
-For Finncryo lakeshore bridge: 
-
-3.16 mA (100%) --> 305 mK 
-
-"""
-def get_class_attributes(print_it=False):
-    """
-    Function returns all class attributes
-
-    Returns: list of all variables globally defined within class
-
-    """
-    list_of_att = dict()
-    for attribute in VNA.__dict__.keys():
-        if attribute[:2] != '__':
-            value = getattr(VNA, attribute)
-            if not callable(value):
-                list_of_att[attribute] = value
-                if print_it:
-                    print(attribute, '=', value)
-
-    return list_of_att
 
 
 class LakeShore(v.BaseVisa):
     """
     Class for Lake Shore 370.
     https://www.lakeshore.com/docs/default-source/product-downloads/manuals/370_manual.pdf?sfvrsn=6574e993_1
-     Args:
-         device_num:
-             GPIB num (float) or full device address (string)
-     """
+    Args:
+        device_num: GPIB num (float) or full VISA address (string)
+    """
+
     def __init__(self, device_num=global_ls_address):
+
+        rm = pyvisa.ResourceManager()
+        bridge = rm.open_resource(
+            "ASRL4::INSTR",  # COM4 corresponds to ASRL4 in VISA
+            baud_rate=9600,  # replace with the correct value if known
+            data_bits=7,
+            parity=pyvisa.constants.Parity.odd,
+            stop_bits=pyvisa.constants.StopBits.one,
+            timeout=5_000  # in milliseconds
+        )
+
         super().__init__(device_num)
-
-        self.PID = np.array([nan, nan, nan])
-        self.get_PID()
-
         self.channel_temp = np.full(20, np.nan)
+        self.PID = np.array([np.nan, np.nan, np.nan])
+        self.setpoint = np.nan
+        print("🔌 LakeShore object created. Use LS.read_status() to query device safely.")
 
-        for i in [1, 2, 5, 6]:
-            self.get_temp(i)
+    def read_status(self):
+        try:
+            print("✅ Querying device IDN:", self.idn())
+        except Exception as e:
+            print("⚠️ Could not query IDN:", e)
+
+        for ch in [1, 2, 3, 4, 5, 6]:
+            try:
+                t = self.get_temp(ch)
+                print(f"T{ch} =", t, "K")
+            except Exception as e:
+                print(f"⚠️ Could not read temperature from channel {ch}:", e)
+
+        try:
+            pid = self.get_PID()
+            print("PID =", pid)
+        except Exception as e:
+            print("⚠️ Could not read PID:", e)
+
+        try:
+            sp = self.get_setpoint()
+            self.setpoint = sp
+            print("Setpoint =", sp, "K")
+        except Exception as e:
+            print("⚠️ Could not read setpoint:", e)
+
 
     def dump(self, print_it=False):
         """
-        Function returns all pre-defined class attributes
-        (all variables used in the code with the latest value read)
-
-        Returns: list of all variables defined in class __init__
-
+        Return all attributes of the class
         """
         list_of_att = dict()
         for attribute, value in self.__dict__.items():
             list_of_att[attribute] = value
             if print_it:
                 print(attribute, '=', value)
-            if type(value) == pyvisa.resources.tcpip.TCPIPInstrument or type(value) == pyvisa.resources.gpib.GPIBInstrument:
+            if isinstance(value, (pyvisa.resources.tcpip.TCPIPInstrument,
+                                  pyvisa.resources.gpib.GPIBInstrument,
+                                  pyvisa.resources.serial.SerialInstrument)):
                 list_of_att[attribute] = str(value)
         return list_of_att
 
-    def get_temp(self, channel):
+    def _clean_response(self, resp):
+        """Helper: strip whitespace and control chars"""
+        if resp is None:
+            return ""
+        return resp.strip().replace("\r", "").replace("\n", "")
+
+    def get_temp(self, channel: int):
         """
-        Function to get temperature of specific channel
+        Get temperature of specific channel
         Args:
             channel: channel number [1..6]
-
-        Returns: temperature in Kelvins
-
+        Returns: temperature in K (float) or None if fail
         """
         channel = int(channel)
-        self.channel_temp[channel-1] = float((self.query('RDGK? {}'.format(channel)))[:-2])
-        return self.channel_temp[channel-1]
+        try:
+            resp = self.query(f"RDGK? {channel}")
+            resp = self._clean_response(resp)
+            if resp == "":
+                print(f"⚠️ No response for channel {channel}")
+                return None
+            value = float(resp)
+            self.channel_temp[channel - 1] = value
+            return value
+        except Exception as e:
+            print(f"⚠️ Could not read temperature from channel {channel}: {e}")
+            return None
 
     def get_PID(self):
         """
-        Function to get PID control
-        Returns: PID parameters
-
+        Get PID control parameters
+        Returns: [P,I,D] as numpy array
         """
-        sr = self.query('PID?')[:-2].split(',')
-        for i in range(3):
-            self.PID[i] = float(sr[i])
-
-        return self.PID
+        try:
+            resp = self.query("PID?")
+            resp = self._clean_response(resp)
+            parts = resp.split(",")
+            self.PID = np.array([float(x) for x in parts])
+            return self.PID
+        except Exception as e:
+            print(f"⚠️ Could not read PID: {e}")
+            return None
 
     def get_setpoint(self):
         """
-        Function to set temperature of specific channel
-        Args:
-            set_temp: temperature in Kelvins to be set on channel
-            channel: channel number [1..6]
-        Returns: None
-
+        Get current setpoint in K
         """
-        return float(self.query('SETP?')[:-2])
+        try:
+            resp = self.query("SETP?")
+            resp = self._clean_response(resp)
+            return float(resp)
+        except Exception as e:
+            print(f"⚠️ Could not read setpoint: {e}")
+            return None
 
     def set_setpoint(self, set_temp):
         """
-        Function to set temperature of specific channel
-        Args:
-            set_temp: temperature in Kelvins to be set on channel
-            channel: channel number [1..6]
-        Returns: None
-
+        Set temperature setpoint
         """
-        self.write('SETP {}'.format(str(set_temp)))
+        try:
+            self.write(f"SETP {set_temp}")
+        except Exception as e:
+            print(f"⚠️ Could not set setpoint: {e}")
 
     def set_PID(self, P, I, D):
         """
-        Function to set PID
-        Args:
-            P: gain, must have a value greater than zero for the control loop to operate.
-            The value for control loop Proportional (gain): 0.001 to 1000.
-
-            I: The value for control loop Integral (reset): 0 to 10000.
-            D: The value for control loop Derivative (rate): 0 to 2500.
-
-        Example: PID 10,100,20[term] – P = 10, I = 100 seconds, and D = 20 seconds.
-
-        Returns: None
-
+        Set PID control parameters
         """
-        self.write('PID {},{},{}'.format(str(P), str(I), str(D)))
+        try:
+            self.write(f"PID {P},{I},{D}")
+        except Exception as e:
+            print(f"⚠️ Could not set PID: {e}")
 
     def adjust_PID(self):
         """
-        Function to update PID accordingly to the temperature using a table
-        TODO: setUP script to sweep over PID parameters to find optimal
-        Returns: None
+        Adjust PID based on current setpoint
         """
-
         current_temp = self.get_setpoint()
-        print(current_temp)
-        P = 20
-        I = 0
-        D = 0
+        if current_temp is None:
+            return
+
+        P, I, D = 20, 0, 0
         if current_temp <= 0.5:
-            P = 20
-            I = 0.1
-            D = 2
+            P, I, D = 20, 0.1, 2
         elif 1.6 <= current_temp <= 1.9:
-            P = 20
-            I = 3
-            D = 2
+            P, I, D = 20, 3, 2
         elif 1.9 < current_temp <= 2.1:
-            P = 20
-            I = 4
-            D = 2
+            P, I, D = 20, 4, 2
         elif 2.1 < current_temp <= 2.3:
-            P = 8
-            I = 4
-            D = 6
+            P, I, D = 8, 4, 6
         elif 2.3 < current_temp <= 2.7:
-            P = 30
-            I = 5
-            D = 20
+            P, I, D = 30, 5, 20
         elif 2.7 < current_temp <= 2.9:
-            P = 5
-            I = 1
-            D = 2
+            P, I, D = 5, 1, 2
         elif 2.9 < current_temp <= 3.2:
-            P = 38
-            I = 2
-            D = 8
+            P, I, D = 38, 2, 8
         elif 3.2 < current_temp <= 6:
-            P = 30
-            I = 4
-            D = 5
+            P, I, D = 30, 4, 5
 
         self.set_PID(P, I, D)
-        print('PID param updated to {},{},{}'.format(str(P), str(I), str(D)))
-
+        print(f"PID param updated to {P},{I},{D}")

@@ -5,7 +5,7 @@
       <sourceFolder url="file://$MODULE_DIR$/NANOdrivers" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/NanoY/PrestoModifiedDrivers" isTestSource="false" />
     </content>
-    <orderEntry type="inheritedJdk" />
+    <orderEntry type="jdk" jdkName="C:\ProgramData\anaconda3" jdkType="Python SDK" />
     <orderEntry type="sourceFolder" forTests="false" />
   </component>
   <component name="PyDocumentationSettings">
