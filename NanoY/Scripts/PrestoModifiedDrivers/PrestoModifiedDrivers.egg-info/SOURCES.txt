@@ -1,8 +1,0 @@
-setup.py
-PrestoModifiedDrivers.egg-info/PKG-INFO
-PrestoModifiedDrivers.egg-info/SOURCES.txt
-PrestoModifiedDrivers.egg-info/dependency_links.txt
-PrestoModifiedDrivers.egg-info/top_level.txt
-presto_mod/__init__.py
-presto_mod/pulsed/__init__.py
-presto_mod/pulsed/pulse_test.py

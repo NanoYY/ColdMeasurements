@@ -1,7 +1,0 @@
-Metadata-Version: 2.1
-Name: PrestoModifiedDrivers
-Version: 0.0.2
-Summary: Modified Presto drivers
-Author: Ekaterina Mukhanova
-Author-email: ekaterina.mukhanova@aalto.fi
-Requires-Python: >=3.6
